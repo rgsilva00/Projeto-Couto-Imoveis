@@ -178,8 +178,10 @@ gerenciado, com build, migração de pré-deploy e health check já configurados
    - `startCommand: uv run gunicorn couto_imoveis.wsgi:application --bind 0.0.0.0:$PORT`;
    - `healthCheckPath: /health/`;
    - `SECRET_KEY` gerada e `DATABASE_URL` vinda do banco.
-4. Depois do primeiro deploy, criar o superusuário pelo **Shell**:
-   `uv run python manage.py createsuperuser`.
+4. O pré-deploy roda `migrate` e `garantir_superusuario`. Para o comando
+   criar o admin, defina `ADMIN_EMAIL` e `ADMIN_PASSWORD` nas variáveis do
+   serviço antes do primeiro deploy; sem elas ele não cria nada e o
+   superusuário pode ser criado pelo **Shell** com `createsuperuser`.
 5. Conferir `/health/` e entrar em `/admin/`.
 
 `ALLOWED_HOSTS` e `CSRF_TRUSTED_ORIGINS` saem de `RENDER_EXTERNAL_HOSTNAME`;

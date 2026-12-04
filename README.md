@@ -167,6 +167,9 @@ se algo falhar.
 
 ## Deploy no Render
 
+**Produção:** https://couto-imoveis-5p8j.onrender.com (plano free, região Oregon).
+Blueprint `Couto Imoveis` no workspace `Projeto-Couto-Imoveis`, com auto-sync na branch `main`.
+
 O `render.yaml` é o blueprint: cria o **Web Service** Python e o **PostgreSQL**
 gerenciado, com build, migração de pré-deploy e health check já configurados.
 

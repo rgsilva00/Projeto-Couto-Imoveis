@@ -10,6 +10,8 @@ databases:
     databaseName: couto_imoveis
     user: couto
     plan: free
+    # Mesma major do desenvolvimento (PostgreSQL 16).
+    postgresMajorVersion: "16"
 
 services:
   - type: web

@@ -182,7 +182,7 @@ def main() -> int:
     if token:
         dados = {
             "csrfmiddlewaretoken": token.group(1),
-            "email": "gestor@demo.couto",
+            "email": "rogerio.silva@couto.demo",
             "senha": "couto-demo-2026",
         }
         status, headers, _ = abrir(

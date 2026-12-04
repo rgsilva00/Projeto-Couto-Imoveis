@@ -69,16 +69,16 @@ exclusivas do ambiente local** — não existem em produção.
 
 | Perfil | Login | E-mail | Senha | Tela inicial |
 |---|---|---|---|---|
-| Gestor | `gestor` | `gestor@demo.couto` | `couto-demo-2026` | `/painel/` |
-| Operacional | `operacional` | `operacional@demo.couto` | `couto-demo-2026` | `/painel/` |
-| Suporte Técnico | `suporte` | `suporte@demo.couto` | `couto-demo-2026` | `/administracao/` |
-| Inquilino | `inquilino` | `inquilino@demo.couto` | `couto-demo-2026` | `/meus-contratos/` |
+| Gestor | `rogerio.silva` | `rogerio.silva@couto.demo` | `couto-demo-2026` | `/painel/` |
+| Operacional | `ana.souza` | `ana.souza@couto.demo` | `couto-demo-2026` | `/painel/` |
+| Suporte Técnico | `carlos.mendes` | `carlos.mendes@couto.demo` | `couto-demo-2026` | `/administracao/` |
+| Inquilino | `maria.silva` | `maria.silva@couto.demo` | `couto-demo-2026` | `/meus-contratos/` |
 | **Django Admin** | `admin` | `admin@demo.couto` | `admin-demo-2026` | `/admin/` |
 
 Observações:
 
-- O **login do produto aceita e-mail ou usuário** (`gestor` ou
-  `gestor@demo.couto`); o **Django Admin** também aceita os dois.
+- O **login do produto aceita e-mail ou usuário** (`rogerio.silva` ou
+  `rogerio.silva@couto.demo`); o **Django Admin** também aceita os dois.
 - A senha `couto-demo-2026` é **somente do ambiente local**; em produção não
   há contas de demonstração.
 - A senha do admin pode ser trocada na criação do seed com a variável

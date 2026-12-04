@@ -2439,10 +2439,10 @@ lê a própria via.
 
 | Perfil | Login | E-mail | Senha (dev) | Tela inicial |
 |---|---|---|---|---|
-| Gestor | `gestor` | `gestor@demo.couto` | `couto-demo-2026` | `/painel/` |
-| Operacional | `operacional` | `operacional@demo.couto` | `couto-demo-2026` | `/painel/` |
-| Suporte Técnico | `suporte` | `suporte@demo.couto` | `couto-demo-2026` | `/administracao/` |
-| Inquilino | `inquilino` | `inquilino@demo.couto` | `couto-demo-2026` | `/meus-contratos/` |
+| Gestor | `rogerio.silva` | `rogerio.silva@couto.demo` | `couto-demo-2026` | `/painel/` |
+| Operacional | `ana.souza` | `ana.souza@couto.demo` | `couto-demo-2026` | `/painel/` |
+| Suporte Técnico | `carlos.mendes` | `carlos.mendes@couto.demo` | `couto-demo-2026` | `/administracao/` |
+| Inquilino | `maria.silva` | `maria.silva@couto.demo` | `couto-demo-2026` | `/meus-contratos/` |
 | Django Admin | `admin` | `admin@demo.couto` | `admin-demo-2026` | `/admin/` |
 
 **O que cada conta demonstra** — a proposta original da subseção, agora ligada
@@ -2457,7 +2457,7 @@ ao destino de cada perfil:
 | Django Admin | Apoio técnico: usuários, perfis, contratos, documentos e logs |
 
 - **Identificador de login:** o produto aceita **e-mail ou usuário** (por
-  exemplo `gestor` ou `gestor@demo.couto`); o Django Admin também aceita os
+  exemplo `rogerio.silva` ou `rogerio.silva@couto.demo`); o Django Admin também aceita os
   dois. O campo é o mesmo e a senha é sempre a da tabela.
 - A conta `ana.lima@demo.couto` não está no seed: ela nasce da execução de uma
   solicitação de concessão (CU-02) e serve para mostrar o ciclo completo.
@@ -2605,13 +2605,13 @@ pg_dump "$DATABASE_URL" --no-owner --format=custom --file=couto_$(date +%Y%m%d).
 
 # 12. LINKS — GITHUB E PROTÓTIPO EXECUTÁVEL
 
-> Seção exigida pelo modelo de documento de requisitos: *link para o GitHub* e *link para o protótipo executável*. Os endereços são preenchidos na etapa de implementação, conforme a §10.8.
+> Seção exigida pelo modelo de documento de requisitos: *link para o GitHub* e *link para o protótipo executável*. Endereços preenchidos em 04/12/2026, conforme a §10.8.
 
 | Item | Endereço | Situação |
 |---|---|---|
-| Repositório GitHub | *(a preencher)* | Pendente — código ainda não publicado |
-| Protótipo executável | *(a preencher)* | Pendente — implantação no Render, descrita nas §10.10 e §11 |
-| Ambiente de demonstração | *(a preencher)* | Pendente — Web Service + Render Postgres |
+| Repositório GitHub | <https://github.com/rgsilva00/Projeto-Couto-Imoveis> | **Concluído** — branch `main`, 116 arquivos |
+| Protótipo executável | <https://couto-imoveis-5p8j.onrender.com> | **Concluído** — deploy em 04/12/2026 (Render, plano free) |
+| Ambiente de demonstração | <https://couto-imoveis-5p8j.onrender.com/login/> | **Concluído** — Web Service + Render Postgres 16 |
 
 ---
 

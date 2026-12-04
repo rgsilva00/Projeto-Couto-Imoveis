@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import hashlib
 import os
+from decimal import Decimal
 from datetime import date, datetime, timedelta
 
 from django.conf import settings
@@ -45,6 +46,28 @@ from core.services.geracao import (
 
 SENHA_PADRAO = "couto-demo-2026"
 SENHA_ADMIN = "admin-demo-2026"
+
+# Contas de demonstração com nomes de pessoa (o login é o username; o
+# produto também aceita o e-mail). O admin do Django fica como está.
+CONTAS_DEMO = [
+    ("rogerio.silva", "rogerio.silva@couto.demo", "Rogério", "Silva", Perfil.GESTOR),
+    ("ana.souza", "ana.souza@couto.demo", "Ana", "Souza", Perfil.OPERACIONAL),
+    ("carlos.mendes", "carlos.mendes@couto.demo", "Carlos", "Mendes", Perfil.SUPORTE),
+]
+CONTA_INQUILINO = (
+    "maria.silva",
+    "maria.silva@couto.demo",
+    "Maria",
+    "Silva",
+    Perfil.INQUILINO,
+)
+# Contas antigas (por perfil) → contas com nome.
+RENOMEAR_CONTAS = {
+    "gestor": CONTAS_DEMO[0],
+    "operacional": CONTAS_DEMO[1],
+    "suporte": CONTAS_DEMO[2],
+    "inquilino": CONTA_INQUILINO,
+}
 
 CONTRATOS_DEMO = [
     {
@@ -107,6 +130,31 @@ class Command(BaseCommand):
             default=os.environ.get("DEMO_PASSWORD", SENHA_PADRAO),
             help="Senha das contas de demonstração (padrão: variável DEMO_PASSWORD).",
         )
+        parser.add_argument(
+            "--permitir-producao",
+            action="store_true",
+            help="Permite rodar com DEBUG=False (usado pelo seed_demo no Render).",
+        )
+
+    def _renomear_contas_antigas(self):
+        """Renomeia as contas antigas por perfil para os nomes de pessoa.
+
+        Preserva pk, contratos e vínculos (o usuário é a mesma linha); só
+        troca username, e-mail e nome. Se o novo já existir, não toca.
+        """
+        for antigo, (novo, email, nome, sobrenome, _perfil) in RENOMEAR_CONTAS.items():
+            if Usuario.objects.filter(username=novo).exists():
+                continue
+            usuario = Usuario.objects.filter(username=antigo).first()
+            if usuario is None:
+                continue
+            usuario.username = novo
+            usuario.email = email
+            usuario.first_name = nome
+            usuario.last_name = sobrenome
+            usuario.save(
+                update_fields=["username", "email", "first_name", "last_name"]
+            )
 
     def _corrigir_documentos_antigos(self):
         """Troca os CPFs fictícios antigos pelos equivalentes válidos.
@@ -157,16 +205,16 @@ class Command(BaseCommand):
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if not settings.DEBUG:
-            raise CommandError("seed_dev só roda com DEBUG=True (ambiente de desenvolvimento).")
+        if not settings.DEBUG and not options.get("permitir_producao"):
+            raise CommandError(
+                "seed_dev só roda com DEBUG=True; use --permitir-producao "
+                "(ou o comando seed_demo) para popular uma demonstração."
+            )
         senha = options["senha"]
         self._corrigir_documentos_antigos()
+        self._renomear_contas_antigas()
 
-        usuarios = [
-            ("gestor", "gestor@demo.couto", "Rogério", "Gestor", Perfil.GESTOR),
-            ("operacional", "operacional@demo.couto", "Rogério", "Operacional", Perfil.OPERACIONAL),
-            ("suporte", "suporte@demo.couto", "Suporte", "Técnico", Perfil.SUPORTE),
-        ]
+        usuarios = CONTAS_DEMO
         criados = 0
         for username, email, nome, sobrenome, perfil in usuarios:
             usuario, criado = Usuario.objects.get_or_create(
@@ -224,12 +272,13 @@ class Command(BaseCommand):
             },
         )
 
+        username_inquilino, email_inquilino, nome_inquilino, sobrenome_inquilino, _ = CONTA_INQUILINO
         usuario_inquilino, criado = Usuario.objects.get_or_create(
-            username="inquilino",
+            username=username_inquilino,
             defaults={
-                "email": "inquilino@demo.couto",
-                "first_name": "Maria",
-                "last_name": "Silva",
+                "email": email_inquilino,
+                "first_name": nome_inquilino,
+                "last_name": sobrenome_inquilino,
                 "perfil": Perfil.INQUILINO,
                 "inquilino_vinculado": maria,
             },
@@ -293,7 +342,7 @@ class Command(BaseCommand):
             "654.987.321-55": rita,
             "111.222.333-96": ana_nunes,
         }
-        gestor = Usuario.objects.get(username="gestor")
+        gestor = Usuario.objects.get(username=CONTAS_DEMO[0][0])
 
         for dados in CONTRATOS_DEMO:
             contrato, novo = Contrato.objects.get_or_create(
@@ -302,7 +351,7 @@ class Command(BaseCommand):
                     "imovel": imoveis[dados["matricula"]],
                     "vigencia_inicio": dados["inicio"],
                     "vigencia_fim": dados["fim"],
-                    "valor": dados["valor"],
+                    "valor": Decimal(dados["valor"]),
                     "status": dados["status"],
                     "versao_atual": dados["versao"],
                     "criado_por": gestor,
@@ -348,8 +397,8 @@ class Command(BaseCommand):
                 # O histórico precisa parecer com o contrato, não com o seed.
                 LogAuditoria.objects.filter(pk=log.pk).update(criado_em=gerado_em)
 
-        usuario_operacional = Usuario.objects.get(username="operacional")
-        suporte = Usuario.objects.get(username="suporte")
+        usuario_operacional = Usuario.objects.get(username=CONTAS_DEMO[1][0])
+        suporte = Usuario.objects.get(username=CONTAS_DEMO[2][0])
 
         SolicitacaoAcesso.objects.get_or_create(
             solicitante=gestor,
@@ -406,5 +455,11 @@ class Command(BaseCommand):
         self._regenerar_documentos_antigos()
 
         self.stdout.write(self.style.SUCCESS(f"Seed concluído ({criados} conta(s) criada(s))."))
-        self.stdout.write("Contas: " + ", ".join(u[1] for u in usuarios) + ", inquilino@demo.couto")
+        self.stdout.write(
+            "Contas: "
+            + ", ".join(u[1] for u in usuarios)
+            + ", "
+            + CONTA_INQUILINO[1]
+            + ", admin@demo.couto"
+        )
         self.stdout.write(f"Senha: {senha}")

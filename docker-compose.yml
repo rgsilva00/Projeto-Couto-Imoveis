@@ -46,6 +46,31 @@ services:
         condition: service_healthy
     command: python manage.py runserver 0.0.0.0:8000
 
+  # Ensaio de produção local (P4): gunicorn + settings.prod + WhiteNoise.
+  # Só sobe com `--profile ensaio`; não interfere no `docker compose up`.
+  ensaio:
+    profiles: ["ensaio"]
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    env_file:
+      - .env
+    environment:
+      DJANGO_SETTINGS_MODULE: couto_imoveis.settings.prod
+      DEBUG: "False"
+      ALLOWED_HOSTS: 127.0.0.1,localhost
+      # Dentro da rede o banco é `db`; o Postgres local não tem TLS.
+      DATABASE_URL: postgres://${POSTGRES_USER:-couto}:${POSTGRES_PASSWORD:-couto_dev_2026}@db:5432/${POSTGRES_DB:-couto_imoveis}
+      DB_SSLMODE: disable
+    ports:
+      - "8020:8020"
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: uv run gunicorn couto_imoveis.wsgi:application --bind 0.0.0.0:8020 --workers 2
+
 volumes:
   couto_pgdata:
     name: couto_pgdata

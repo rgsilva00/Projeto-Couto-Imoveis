@@ -14,7 +14,7 @@ AdminLTE/Bootstrap vendorizados.
 | Banco | PostgreSQL 16 (container Docker no desenvolvimento; Render Postgres na produção) |
 | PDF | ReportLab (via entregue) e python-docx (modelo interno) |
 | Interface | AdminLTE 4 + Bootstrap 5.3 + Bootstrap Icons (sem CDN) |
-| Testes | `django.test` — 227 testes |
+| Testes | `django.test` — 232 testes |
 
 ## Como rodar (desenvolvimento)
 
@@ -77,8 +77,10 @@ exclusivas do ambiente local** — não existem em produção.
 
 Observações:
 
-- O **login do produto aceita apenas e-mail**; o **Django Admin aceita o
-  usuário (`admin`) ou o e-mail**.
+- O **login do produto aceita e-mail ou usuário** (`gestor` ou
+  `gestor@demo.couto`); o **Django Admin** também aceita os dois.
+- A senha `couto-demo-2026` é **somente do ambiente local**; em produção não
+  há contas de demonstração.
 - A senha do admin pode ser trocada na criação do seed com a variável
   `DEMO_ADMIN_PASSWORD`.
 - A conta `ana.lima@demo.couto` (perfil Inquilino) nasce do fluxo do CU-02, ao
@@ -90,7 +92,7 @@ Observações:
 ## Testes
 
 ```bash
-uv run python manage.py test            # suíte completa (227 testes)
+uv run python manage.py test            # suíte completa (232 testes)
 uv run python manage.py check           # verificação do projeto
 uv run python manage.py check --deploy  # avisos de produção (resolvidos em prod.py)
 ```
@@ -121,7 +123,7 @@ A configuração de produção é `couto_imoveis/settings/prod.py`, carregada co
 | `CSRF_TRUSTED_ORIGINS` | opcional | o domínio do Render entra sozinho |
 | `DEBUG` | — | sempre `False` na `prod.py` |
 
-Build (será empacotado no `build.sh` na etapa de infraestrutura):
+O `build.sh` executa exatamente este build no Render:
 
 ```bash
 uv sync --frozen --no-dev
@@ -136,6 +138,23 @@ uv run gunicorn couto_imoveis.wsgi:application --bind 0.0.0.0:$PORT
 
 Os estáticos são servidos pelo WhiteNoise a partir de `staticfiles/` (o
 `collectstatic` gera o manifesto com hash).
+
+### Ensaio de produção local (P4)
+
+Antes de tocar no Render, o sistema roda com `settings.prod` + gunicorn em um
+container, contra o mesmo banco do desenvolvimento:
+
+```bash
+docker compose --profile ensaio up -d --build ensaio
+uv run python scripts/ensaio_prod.py
+docker compose --profile ensaio stop ensaio
+docker compose --profile ensaio rm -f ensaio
+```
+
+O `scripts/ensaio_prod.py` verifica redirecionamento HTTPS, HSTS e demais
+cabeçalhos, estáticos com hash servidos pelo WhiteNoise, login real do Gestor,
+Admin, PDF inline/attachment e 404 sem vazamento de `DEBUG`. Sai com código 1
+se algo falhar.
 
 ## Deploy no Render
 

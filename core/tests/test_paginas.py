@@ -251,3 +251,21 @@ class AdministracaoTests(DominioTestMixin, TestCase):
         )
         self.assertContains(resposta, 'id="motivo-recusa"')
         self.assertContains(resposta, "A recusa exige justificativa")
+
+
+class DocumentacaoTests(DominioTestMixin, TestCase):
+    """Documento de requisitos servido dentro do sistema (Administração)."""
+
+    def test_suporte_abre_o_documento_renderizado(self):
+        self.client.force_login(self.suporte)
+        resposta = self.client.get(reverse("documentacao"))
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Documento de Requisitos")
+        self.assertContains(resposta, "documento-requisitos-couto.md")
+        self.assertContains(resposta, "<table>")
+
+    def test_aba_documentacao_aponta_para_o_documento(self):
+        self.client.force_login(self.suporte)
+        resposta = self.client.get(reverse("administracao"), {"aba": "documentacao"})
+        self.assertContains(resposta, reverse("documentacao"))
+        self.assertContains(resposta, "docs/documento-requisitos-couto.md")

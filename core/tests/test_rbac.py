@@ -18,6 +18,7 @@ TELAS_PROTEGIDAS = [
     "area_inquilino",
     "usuarios",
     "administracao",
+    "documentacao",
 ]
 
 # Matriz de §6.5.4.2: 200 permitido, 403 bloqueado.
@@ -31,6 +32,7 @@ MATRIZ = {
         "area_inquilino": 403,
         "usuarios": 200,
         "administracao": 403,
+        "documentacao": 403,
     },
     "operacional": {
         "painel": 200,
@@ -41,6 +43,7 @@ MATRIZ = {
         "area_inquilino": 403,
         "usuarios": 403,
         "administracao": 403,
+        "documentacao": 403,
     },
     "suporte": {
         "painel": 200,
@@ -51,6 +54,7 @@ MATRIZ = {
         "area_inquilino": 403,
         "usuarios": 403,
         "administracao": 200,
+        "documentacao": 200,
     },
     "inquilino_user": {
         "painel": 403,
@@ -61,6 +65,7 @@ MATRIZ = {
         "area_inquilino": 200,
         "usuarios": 403,
         "administracao": 403,
+        "documentacao": 403,
     },
 }
 

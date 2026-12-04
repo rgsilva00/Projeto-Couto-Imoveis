@@ -1439,3 +1439,108 @@ textarea.form-control {
     scroll-behavior: auto !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Documento de requisitos (Administração → Documentação)
+   -------------------------------------------------------------------------- */
+.doc-artigo {
+  max-width: 980px;
+  margin: 0 auto;
+  font-size: 0.92rem;
+  line-height: 1.65;
+  color: var(--couto-corpo);
+}
+
+.doc-artigo h1,
+.doc-artigo h2,
+.doc-artigo h3,
+.doc-artigo h4 {
+  color: var(--couto-titulo);
+  margin-top: 2rem;
+  margin-bottom: 0.75rem;
+}
+
+.doc-artigo h1 {
+  font-size: 1.6rem;
+  border-bottom: 2px solid var(--couto-dourado);
+  padding-bottom: 0.4rem;
+}
+
+.doc-artigo h2 {
+  font-size: 1.3rem;
+  border-bottom: 1px solid var(--couto-borda);
+  padding-bottom: 0.3rem;
+}
+
+.doc-artigo h3 {
+  font-size: 1.1rem;
+}
+
+.doc-artigo p,
+.doc-artigo li {
+  color: var(--couto-corpo);
+}
+
+.doc-artigo table {
+  width: 100%;
+  margin: 1rem 0;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+.doc-artigo th,
+.doc-artigo td {
+  border: 1px solid var(--couto-borda);
+  padding: 8px 10px;
+  vertical-align: top;
+}
+
+.doc-artigo thead th {
+  background: var(--couto-painel);
+  color: var(--couto-titulo);
+  text-align: left;
+}
+
+.doc-artigo tbody tr:nth-child(even) {
+  background: var(--couto-painel-suave);
+}
+
+.doc-artigo code {
+  background: var(--couto-painel-suave);
+  border: 1px solid var(--couto-borda);
+  border-radius: var(--couto-raio);
+  padding: 1px 5px;
+  color: var(--couto-acento-escuro);
+}
+
+.doc-artigo pre {
+  background: var(--couto-titulo);
+  color: #f7f7fa;
+  padding: 14px 16px;
+  border-radius: var(--couto-raio);
+  overflow-x: auto;
+  font-size: 0.8rem;
+}
+
+.doc-artigo pre code {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  padding: 0;
+}
+
+.doc-artigo blockquote {
+  border-left: 4px solid var(--couto-dourado);
+  background: var(--couto-destaque);
+  margin: 1rem 0;
+  padding: 10px 16px;
+}
+
+.doc-artigo a {
+  color: var(--couto-acento);
+}
+
+.doc-artigo img {
+  max-width: 100%;
+  height: auto;
+}

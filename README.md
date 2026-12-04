@@ -100,11 +100,20 @@ uv run python manage.py check --deploy  # avisos de produção (resolvidos em pr
 ## Estrutura
 
 ```
-couto_imoveis/     settings (base/dev), urls e wsgi
+couto_imoveis/     settings (base/dev/prod), urls e wsgi
 core/              models, services, selectors, forms, views, admin, tests
 views/             templates (layouts/, partials/, pages/)
 static/            CSS, JS, imagens e vendor (AdminLTE/Bootstrap)
+docs/              documento de requisitos versionado (servido em /documentacao/)
+scripts/           ensaio de produção local
 ```
+
+## Documentação
+
+O documento consolidado vive no repositório em
+`docs/documento-requisitos-couto.md` e é servido dentro do sistema em
+**/documentacao/** (perfil Suporte Técnico, via Administração → Documentação).
+O mesmo arquivo é a fonte do PDF/`.docx` entregue à disciplina.
 
 ## Produção
 

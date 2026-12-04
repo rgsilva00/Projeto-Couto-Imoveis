@@ -26,6 +26,7 @@ urlpatterns = [
     path("usuarios/", views.usuarios, name="usuarios"),
     path("meus-contratos/", views.area_inquilino, name="area_inquilino"),
     path("administracao/", views.administracao, name="administracao"),
+    path("documentacao/", views.documentacao, name="documentacao"),
     path(
         "administracao/solicitacoes/executar/",
         views.solicitacao_executar,

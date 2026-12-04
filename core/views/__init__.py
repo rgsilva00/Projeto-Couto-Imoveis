@@ -4,6 +4,7 @@ from core.views.pages import (  # noqa: F401
     cadastro_arquivar,
     cadastros,
     consultas,
+    documentacao,
     contrato_nova_versao,
     contrato_novo,
     contrato_pdf,

@@ -219,14 +219,17 @@
   <section class="panel" aria-labelledby="doc-titulo">
     <div class="panel-header">
       <h2 class="panel-title" id="doc-titulo">Documentação</h2>
+      <a class="btn btn-primary btn-sm" href="{% url 'documentacao' %}">
+        <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Abrir documento
+      </a>
     </div>
     <div class="panel-body">
       <dl class="summary-list">
         <div><dt>Versão do código</dt><dd>v0.1 · Etapas 1–6 (CU-01 e CU-02)</dd></div>
-        <div><dt>Documento de requisitos</dt><dd>v5.0 · 02/12/2026</dd></div>
+        <div><dt>Documento de requisitos</dt><dd>v5.0 · 02/12/2026 · <a href="{% url 'documentacao' %}">ler no sistema</a> · <code>docs/documento-requisitos-couto.md</code></dd></div>
         <div><dt>Manual</dt><dd>README.md — como rodar e acessos de desenvolvimento</dd></div>
         <div><dt>Contas de teste</dt><dd>4 perfis + admin (README § Acessos)</dd></div>
-        <div><dt>Repositório</dt><dd>A preencher na Etapa 9</dd></div>
+        <div><dt>Repositório</dt><dd>github.com/rgsilva00/Projeto-Couto-Imoveis</dd></div>
       </dl>
     </div>
   </section>

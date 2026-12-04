@@ -1,0 +1,20 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+{% include "partials/page_heading.html" with titulo="Documento de Requisitos" texto="Versão vigente do documento do projeto, versionada com o código (docs/)." %}
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+  <a class="btn btn-outline-secondary btn-sm" href="{% url 'administracao' %}?aba=documentacao">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar à Administração
+  </a>
+  <span class="cell-muted align-self-center">{{ arquivo }}</span>
+</div>
+
+<section class="panel" aria-label="Documento de requisitos">
+  <div class="panel-body">
+    <article class="doc-artigo">
+      {{ conteudo|safe }}
+    </article>
+  </div>
+</section>
+{% endblock %}

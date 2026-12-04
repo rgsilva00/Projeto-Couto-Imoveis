@@ -8,6 +8,10 @@ Etapa 4 e o Novo Contrato gera a via imutável desde a Etapa 6.
 
 from __future__ import annotations
 
+from functools import lru_cache
+
+import markdown as markdown_lib
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import authenticate, get_user_model, login, logout
@@ -51,6 +55,10 @@ ABAS_ADMIN = {
     "documentacao": "Documentação",
     "usuarios": "Usuários",
 }
+
+# Documento de requisitos versionado junto com o código (docs/) e servido
+# na Administração Técnica — o mesmo texto no Git e no Render.
+DOCUMENTO_REQUISITOS = settings.BASE_DIR / "docs" / "documento-requisitos-couto.md"
 
 GESTAO = (PERFIL_GESTOR, PERFIL_OPERACIONAL)
 
@@ -564,6 +572,30 @@ def administracao(request: HttpRequest) -> HttpResponse:
         auditoria=selectors.auditoria_recente(),
     )
     return render(request, "pages/administracao.html", contexto)
+
+
+@lru_cache(maxsize=1)
+def _documento_requisitos_html() -> str:
+    """Markdown → HTML, uma vez por processo (o arquivo muda só no deploy)."""
+    texto = DOCUMENTO_REQUISITOS.read_text(encoding="utf-8")
+    return markdown_lib.markdown(
+        texto,
+        extensions=["tables", "fenced_code", "sane_lists", "toc", "attr_list"],
+    )
+
+
+@perfil_requerido(PERFIL_SUPORTE)
+def documentacao(request: HttpRequest) -> HttpResponse:
+    """Documento de requisitos dentro do sistema (Administração → Documentação)."""
+    if not DOCUMENTO_REQUISITOS.exists():
+        raise Http404("Documento de requisitos não encontrado.")
+    contexto = _contexto(
+        "Documento de Requisitos",
+        "administracao",
+        conteudo=_documento_requisitos_html(),
+        arquivo=DOCUMENTO_REQUISITOS.name,
+    )
+    return render(request, "pages/documentacao.html", contexto)
 
 
 @perfil_requerido(PERFIL_GESTOR)

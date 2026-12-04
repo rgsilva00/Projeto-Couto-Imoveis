@@ -33,13 +33,13 @@
               <thead>
                 <tr>
                   <th scope="col"><span class="visually-hidden">Selecionar</span></th>
-                  <th scope="col">Protocolo</th>
-                  <th scope="col">Solicitante</th>
+                  <th scope="col" class="d-none d-lg-table-cell">Protocolo</th>
+                  <th scope="col" class="d-none d-sm-table-cell">Solicitante</th>
                   <th scope="col">Alvo</th>
-                  <th scope="col">Ação</th>
-                  <th scope="col">Perfil</th>
-                  <th scope="col">Prazo</th>
-                  <th scope="col">Pedido em</th>
+                  <th scope="col" class="d-none d-lg-table-cell">Ação</th>
+                  <th scope="col" class="d-none d-lg-table-cell">Perfil</th>
+                  <th scope="col" class="d-none d-lg-table-cell">Prazo</th>
+                  <th scope="col" class="d-none d-lg-table-cell">Pedido em</th>
                 </tr>
               </thead>
               <tbody>
@@ -50,13 +50,13 @@
                              id="solicitacao-{{ solicitacao.id }}" value="{{ solicitacao.id }}"
                              aria-label="Selecionar solicitação {{ solicitacao.protocolo }}">
                     </td>
-                    <td class="cell-code">{{ solicitacao.protocolo }}</td>
-                    <td>{{ solicitacao.solicitante }}</td>
-                    <td class="cell-strong">{{ solicitacao.alvo }}</td>
-                    <td>{{ solicitacao.acao }}</td>
-                    <td class="cell-muted">{{ solicitacao.perfil }}</td>
-                    <td class="cell-muted">{{ solicitacao.prazo }}</td>
-                    <td class="cell-muted">{{ solicitacao.criado_em }}</td>
+                    <td class="cell-code d-none d-lg-table-cell">{{ solicitacao.protocolo }}</td>
+                    <td class="d-none d-sm-table-cell">{{ solicitacao.solicitante }}</td>
+                    <td class="cell-strong">{{ solicitacao.alvo }}<span class="d-lg-none cell-muted d-block">{{ solicitacao.protocolo }} · {{ solicitacao.acao }} · {{ solicitacao.perfil }}{% if solicitacao.prazo != '—' %} · {{ solicitacao.prazo }}{% endif %}</span></td>
+                    <td class="d-none d-lg-table-cell">{{ solicitacao.acao }}</td>
+                    <td class="cell-muted d-none d-lg-table-cell">{{ solicitacao.perfil }}</td>
+                    <td class="cell-muted d-none d-lg-table-cell">{{ solicitacao.prazo }}</td>
+                    <td class="cell-muted d-none d-lg-table-cell">{{ solicitacao.criado_em }}</td>
                   </tr>
                 {% endfor %}
               </tbody>
@@ -100,30 +100,31 @@
           <table class="table table-hover table-couto align-middle">
             <thead>
               <tr>
-                <th scope="col">Protocolo</th>
+                <th scope="col" class="d-none d-lg-table-cell">Protocolo</th>
                 <th scope="col">Alvo</th>
-                <th scope="col">Ação · perfil</th>
+                <th scope="col" class="d-none d-md-table-cell">Ação · perfil</th>
                 <th scope="col">Situação</th>
-                <th scope="col">Executor</th>
-                <th scope="col">Motivo da recusa</th>
+                <th scope="col" class="d-none d-lg-table-cell">Executor</th>
+                <th scope="col" class="d-none d-xl-table-cell">Motivo da recusa</th>
               </tr>
             </thead>
             <tbody>
               {% for solicitacao in historico %}
                 <tr>
-                  <td class="cell-code">{{ solicitacao.protocolo }}</td>
+                  <td class="cell-code d-none d-lg-table-cell">{{ solicitacao.protocolo }}</td>
                   <td>
                     <span class="cell-strong d-block">{{ solicitacao.alvo }}</span>
                     <span class="cell-muted">{{ solicitacao.alvo_email }}</span>
+                    <span class="d-md-none cell-muted d-block">{{ solicitacao.acao }} · {{ solicitacao.perfil }}</span>
                   </td>
-                  <td class="cell-muted">{{ solicitacao.acao }} · {{ solicitacao.perfil }}</td>
+                  <td class="cell-muted d-none d-md-table-cell">{{ solicitacao.acao }} · {{ solicitacao.perfil }}</td>
                   <td>
                     <span class="status status--{% if solicitacao.status_chave == 'CONCLUIDA' %}vigente{% elif solicitacao.status_chave == 'RECUSADA' or solicitacao.status_chave == 'EXPIRADA' %}vencido{% else %}neutro{% endif %}">
                       {{ solicitacao.status }}
                     </span>
                   </td>
-                  <td class="cell-muted">{{ solicitacao.executor }}</td>
-                  <td class="cell-muted">{{ solicitacao.motivo_recusa|default:"—" }}</td>
+                  <td class="cell-muted d-none d-lg-table-cell">{{ solicitacao.executor }}</td>
+                  <td class="cell-muted d-none d-xl-table-cell">{{ solicitacao.motivo_recusa|default:"—" }}</td>
                 </tr>
               {% endfor %}
             </tbody>

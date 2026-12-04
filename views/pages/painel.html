@@ -50,7 +50,7 @@
         <thead>
           <tr>
             <th scope="col">Nº</th>
-            <th scope="col">Imóvel</th>
+            <th scope="col" class="d-none d-md-table-cell">Imóvel</th>
             <th scope="col">Inquilino</th>
             <th scope="col">Status</th>
             <th scope="col" class="text-end">Ações</th>
@@ -60,7 +60,7 @@
           {% for contrato in contratos %}
             <tr>
               <td class="cell-strong">{{ contrato.numero }}</td>
-              <td>{{ contrato.imovel }}</td>
+              <td class="d-none d-md-table-cell">{{ contrato.imovel }}</td>
               <td class="cell-muted">{{ contrato.parte }}</td>
               <td>{% include "partials/status.html" with chave=contrato.status_key rotulo=contrato.status %}</td>
               <td class="actions-cell">
@@ -68,7 +68,7 @@
                    aria-label="Ver contrato {{ contrato.numero }}" title="Ver contrato">
                   <i class="bi bi-eye" aria-hidden="true"></i>
                 </a>
-                <a class="icon-btn" href="{% url 'consultas' %}?contrato={{ contrato.numero }}"
+                <a class="icon-btn d-none d-sm-inline-flex" href="{% url 'consultas' %}?contrato={{ contrato.numero }}"
                    aria-label="Abrir documento do contrato {{ contrato.numero }}" title="Documento">
                   <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
                 </a>

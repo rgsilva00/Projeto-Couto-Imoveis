@@ -5,6 +5,12 @@
 <meta name="theme-color" content="#162230">
 <title>{{ page_title|default:"Couto Imóveis" }} · Couto Imóveis</title>
 <link rel="icon" href="{% static 'img/logo-couto.svg' %}" type="image/svg+xml">
+<link rel="manifest" href="{% url 'manifest' %}">
+<link rel="apple-touch-icon" href="{% static 'img/icons/icon-192.png' %}">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Couto">
+<meta name="application-name" content="Couto Imóveis">
 <link rel="stylesheet" href="{% static 'vendor/adminlte/css/adminlte.min.css' %}">
 <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.min.css' %}">
 <link rel="stylesheet" href="{% static 'css/couto.css' %}?v={{ versao_assets }}">

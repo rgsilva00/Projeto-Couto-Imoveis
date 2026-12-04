@@ -1,0 +1,25 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block body_class %}auth-body{% endblock %}
+
+{% block body %}
+<main class="auth-main" id="conteudo">
+  <section class="auth-card text-center" aria-labelledby="offline-titulo">
+    <div class="auth-brand">
+      <img src="{% static 'img/logo-couto.svg' %}" alt="" width="44" height="44">
+      <h1 class="auth-title" id="offline-titulo">Sem conexão</h1>
+      <p class="auth-subtitle">O Couto Imóveis precisa de internet para carregar os dados.</p>
+    </div>
+
+    <div class="info-box text-start">
+      <i class="bi bi-wifi-off" aria-hidden="true"></i>
+      <div>Verifique sua conexão. As páginas já visitadas e os arquivos de interface continuam disponíveis; contratos e cadastros exigem rede.</div>
+    </div>
+
+    <a class="btn btn-primary w-100 mt-2" href="/">
+      <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Tentar novamente
+    </a>
+  </section>
+</main>
+{% endblock %}

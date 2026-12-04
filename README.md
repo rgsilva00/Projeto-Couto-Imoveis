@@ -14,7 +14,7 @@ AdminLTE/Bootstrap vendorizados.
 | Banco | PostgreSQL 16 (container Docker no desenvolvimento; Render Postgres na produção) |
 | PDF | ReportLab (via entregue) e python-docx (modelo interno) |
 | Interface | AdminLTE 4 + Bootstrap 5.3 + Bootstrap Icons (sem CDN) |
-| Testes | `django.test` — 232 testes |
+| Testes | `django.test` — 247 testes |
 
 ## Como rodar (desenvolvimento)
 
@@ -92,7 +92,7 @@ Observações:
 ## Testes
 
 ```bash
-uv run python manage.py test            # suíte completa (232 testes)
+uv run python manage.py test            # suíte completa (247 testes)
 uv run python manage.py check           # verificação do projeto
 uv run python manage.py check --deploy  # avisos de produção (resolvidos em prod.py)
 ```
@@ -107,6 +107,17 @@ static/            CSS, JS, imagens e vendor (AdminLTE/Bootstrap)
 docs/              documento de requisitos versionado (servido em /documentacao/)
 scripts/           ensaio de produção local
 ```
+
+## PWA e responsividade
+
+O sistema é instalável como aplicativo (PWA) e funciona em celular:
+
+- `manifest.webmanifest` com ícones 192/512 e maskable, `display: standalone` e tema `#162230`;
+- service worker em `/sw.js` (escopo `/`) que guarda **apenas** estáticos e a página
+  `/offline/` — HTML autenticado e PDFs nunca entram no cache;
+- página `/offline/` e registro automático do service worker em `static/js/couto.js`;
+- layout verificado a 390×844 (iPhone) em login, painel, cadastros, novo contrato,
+  consultas, usuários, administração e documentação, sem estouro horizontal.
 
 ## Documentação
 

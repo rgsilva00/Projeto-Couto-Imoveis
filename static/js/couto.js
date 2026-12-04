@@ -173,6 +173,17 @@
     });
   });
 
+  /* PWA: registra o service worker (só funciona em https ou localhost) */
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker
+        .register("/sw.js", { scope: "/" })
+        .catch(function () {
+          /* sem PWA o sistema continua funcionando normalmente */
+        });
+    });
+  }
+
   /* Faixas de sucesso temporárias (§6.5.5.2) */
   document.querySelectorAll("[data-auto-dismiss]").forEach(function (faixa) {
     window.setTimeout(function () {

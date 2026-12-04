@@ -1544,3 +1544,84 @@ textarea.form-control {
   max-width: 100%;
   height: auto;
 }
+
+/* --------------------------------------------------------------------------
+   Ajustes de responsividade (celular e tablet)
+   -------------------------------------------------------------------------- */
+@media (max-width: 767.98px) {
+  .page-heading {
+    gap: 12px;
+  }
+
+  .page-heading h1 {
+    font-size: 1.35rem;
+  }
+
+  .stepper {
+    margin-bottom: 18px;
+  }
+
+  .stepper-item {
+    min-width: 0;
+    flex: 0 0 auto;
+  }
+
+  .stepper-line {
+    min-width: 10px;
+    margin: 0 4px;
+  }
+
+  .stepper-link {
+    font-size: 0.8rem;
+  }
+
+  .form-actions > .btn {
+    flex: 1 1 auto;
+    min-width: 132px;
+  }
+
+  .doc-artigo table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .doc-artigo pre {
+    font-size: 0.72rem;
+  }
+
+  .contrato-card .contrato-actions {
+    width: 100%;
+  }
+
+  .contrato-card .contrato-actions .btn {
+    flex: 1 1 auto;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .app-content {
+    padding: 0 12px 16px;
+  }
+
+  .panel-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .table-responsive {
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .stepper-link span:not(.stepper-num) {
+    font-size: 0.76rem;
+  }
+
+  .auth-card {
+    border-radius: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+}

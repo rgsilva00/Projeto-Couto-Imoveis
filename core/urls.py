@@ -1,9 +1,13 @@
 from django.urls import path
 
 from core import views
+from core.views import pwa as pwa_views
 
 urlpatterns = [
     path("health/", views.health, name="health"),
+    path("manifest.webmanifest", pwa_views.manifest, name="manifest"),
+    path("sw.js", pwa_views.service_worker, name="service_worker"),
+    path("offline/", pwa_views.offline, name="offline"),
     path("", views.home, name="home"),
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),

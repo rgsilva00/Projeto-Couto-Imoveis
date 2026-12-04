@@ -17,8 +17,9 @@ services:
     runtime: python
     plan: free
     buildCommand: bash build.sh
-    startCommand: uv run gunicorn couto_imoveis.wsgi:application --bind 0.0.0.0:$PORT
-    preDeployCommand: uv run python manage.py migrate --noinput && uv run python manage.py garantir_superusuario
+    # Free tier não aceita preDeployCommand: migração e superusuário rodam no
+    # start (comandos idempotentes) antes do gunicorn.
+    startCommand: uv run python manage.py migrate --noinput && uv run python manage.py garantir_superusuario && uv run gunicorn couto_imoveis.wsgi:application --bind 0.0.0.0:$PORT
     healthCheckPath: /health/
     envVars:
       - key: PYTHON_VERSION

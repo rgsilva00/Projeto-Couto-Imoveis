@@ -174,11 +174,10 @@ gerenciado, com build, migração de pré-deploy e health check já configurados
 2. No Render: **New → Blueprint** e selecionar o repositório.
 3. O blueprint define:
    - `buildCommand: bash build.sh` — instala o `uv`, `uv sync --frozen --no-dev` e `collectstatic`;
-   - `preDeployCommand: uv run python manage.py migrate --noinput`;
-   - `startCommand: uv run gunicorn couto_imoveis.wsgi:application --bind 0.0.0.0:$PORT`;
+   - `startCommand` roda `migrate` e `garantir_superusuario` (idempotentes) e sobe o gunicorn — no plano free o Render não aceita `preDeployCommand`;
    - `healthCheckPath: /health/`;
    - `SECRET_KEY` gerada e `DATABASE_URL` vinda do banco.
-4. O pré-deploy roda `migrate` e `garantir_superusuario`. Para o comando
+4. No start, `migrate` e `garantir_superusuario` rodam antes do gunicorn. Para o comando
    criar o admin, defina `ADMIN_EMAIL` e `ADMIN_PASSWORD` nas variáveis do
    serviço antes do primeiro deploy; sem elas ele não cria nada e o
    superusuário pode ser criado pelo **Shell** com `createsuperuser`.

@@ -1,0 +1,59 @@
+<form class="panel" method="post" action="{% url 'contrato_novo' %}" data-submit-once>
+  {% csrf_token %}
+  <input type="hidden" name="etapa" value="2">
+  <div class="panel-header">
+    <h2 class="panel-title">2. Locadores</h2>
+    <span class="cell-muted">Etapa 2 de 4</span>
+  </div>
+  <div class="panel-body">
+    <button class="btn btn-outline-primary mb-3" type="button"
+            data-bs-toggle="modal" data-bs-target="#modal-locador">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar locador
+    </button>
+
+    {% if locadores %}
+      <ul class="party-list" aria-label="Locadores adicionados">
+        {% for locador in locadores %}
+          <li class="party-item">
+            <span>
+              <span class="party-name d-block">{{ locador.nome }}</span>
+              <span class="party-meta">{{ locador.cpf_cnpj }}</span>
+            </span>
+            <button class="party-remove" type="submit"
+                    name="acao" value="remover_locador:{{ locador.pk }}"
+                    aria-label="Remover {{ locador.nome }}">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="field-hint">Adicione ao menos 1 locador (RN03).</p>
+    {% endif %}
+
+    <div class="search-field">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <label class="visually-hidden" for="busca-locador">Buscar locador por nome ou CPF</label>
+      <input class="form-control" type="search" id="busca-locador"
+             placeholder="Busca por nome ou CPF"
+             data-abre-modal="modal-locador" data-espelha="busca-modal-locador"
+             aria-controls="modal-locador">
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-outline-secondary" type="submit" name="acao" value="voltar">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+      </button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" type="submit" name="acao" value="avancar"
+              {% if not locadores %}disabled{% endif %}>
+        Avançar <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+    {% if not locadores %}
+      <p class="field-hint mt-2 mb-0">O botão Avançar libera depois de adicionar 1 locador.</p>
+    {% endif %}
+  </div>
+
+  {% include "partials/contrato/modal_parte.html" with id="modal-locador" titulo="Adicionar locador" opcoes=locadores_disponiveis tipo="locador" acao="adicionar_locador" %}
+</form>

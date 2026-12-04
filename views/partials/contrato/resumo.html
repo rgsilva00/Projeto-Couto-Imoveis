@@ -1,0 +1,44 @@
+<div class="panel">
+  <div class="panel-header">
+    <h2 class="panel-title">Resumo</h2>
+  </div>
+  <div class="panel-body">
+    <dl class="summary-list">
+      <div>
+        <dt>Imóvel</dt>
+        <dd>{{ resumo.imovel }}</dd>
+      </div>
+      <div>
+        <dt>Locadores ({{ resumo.locadores|length }})</dt>
+        <dd>
+          <ul>
+            {% for locador in resumo.locadores %}<li>{{ locador }}</li>{% empty %}<li>—</li>{% endfor %}
+          </ul>
+        </dd>
+      </div>
+      <div>
+        <dt>Inquilinos ({{ resumo.inquilinos|length }})</dt>
+        <dd>
+          <ul>
+            {% for inquilino in resumo.inquilinos %}<li>{{ inquilino }}</li>{% empty %}<li>—</li>{% endfor %}
+          </ul>
+        </dd>
+      </div>
+      <div>
+        <dt>Vigência</dt>
+        <dd>
+          <span data-resumo="inicio">{{ resumo.inicio }}</span> –
+          <span data-resumo="fim">{{ resumo.fim }}</span>
+        </dd>
+      </div>
+      <div>
+        <dt>Valor mensal</dt>
+        <dd data-resumo="valor">{{ resumo.valor }}</dd>
+      </div>
+      <div>
+        <dt>Total de partes</dt>
+        <dd>{{ resumo.total_partes }} partes</dd>
+      </div>
+    </dl>
+  </div>
+</div>

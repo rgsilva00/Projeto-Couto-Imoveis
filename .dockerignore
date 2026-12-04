@@ -1,0 +1,15 @@
+# Contexto de build do ambiente de desenvolvimento.
+# Fora do contexto: virtualenv do host, artefatos, segredos e documentos.
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.git/
+.gitignore
+staticfiles/
+media/
+*.log
+.env
+.env.*
+!.env.example
+documento-*.docx

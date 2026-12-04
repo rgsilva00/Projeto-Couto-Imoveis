@@ -1,0 +1,26 @@
+{% if etapas %}
+<ol class="stepper" aria-label="Etapas do novo contrato">
+  {% for e in etapas %}
+    <li class="stepper-item{% if e.numero < etapa %} is-done{% endif %}">
+      {% if e.disponivel %}
+        <a class="stepper-link{% if e.numero == etapa %} is-active{% elif e.numero < etapa %} is-done{% endif %}"
+           href="?etapa={{ e.numero }}"
+           {% if e.numero == etapa %}aria-current="step"{% endif %}>
+      {% else %}
+        <span class="stepper-link is-disabled" aria-disabled="true">
+      {% endif %}
+        <span class="stepper-num">
+          {% if e.numero < etapa %}
+            <i class="bi bi-check-lg" aria-hidden="true"></i>
+            <span class="visually-hidden">concluída</span>
+          {% else %}
+            {{ e.numero }}
+          {% endif %}
+        </span>
+        <span>{{ e.rotulo }}</span>
+      {% if e.disponivel %}</a>{% else %}</span>{% endif %}
+      {% if not forloop.last %}<span class="stepper-line" aria-hidden="true"></span>{% endif %}
+    </li>
+  {% endfor %}
+</ol>
+{% endif %}

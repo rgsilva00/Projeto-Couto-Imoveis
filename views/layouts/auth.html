@@ -1,0 +1,12 @@
+{% extends "layouts/base.html" %}
+{% load static %}
+
+{% block body_class %}auth-page{% endblock %}
+
+{% block body %}
+<main class="auth-main" id="conteudo">
+  {% include "partials/messages.html" %}
+  {% block auth_content %}{% endblock %}
+  <p class="auth-footer">Couto Imóveis · Engenharia de Software/UFRN · 2026</p>
+</main>
+{% endblock %}

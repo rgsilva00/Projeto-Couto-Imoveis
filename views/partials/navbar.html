@@ -1,0 +1,48 @@
+<nav class="app-header navbar navbar-expand bg-body" aria-label="Barra superior">
+  <div class="container-fluid">
+    <ul class="navbar-nav align-items-center">
+      <li class="nav-item">
+        <a class="nav-link" data-lte-toggle="sidebar" href="#" role="button" aria-label="Alternar menu">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </a>
+      </li>
+      <li class="nav-item d-none d-md-flex align-items-center">
+        <span class="page-context">{{ page_title }}</span>
+      </li>
+    </ul>
+
+    <ul class="navbar-nav ms-auto align-items-center">
+      <li class="nav-item">
+        <span class="nav-link" role="status" aria-label="{% if notificacoes %}{{ notificacoes }} notificações{% else %}Sem notificações{% endif %}">
+          <i class="bi bi-bell" aria-hidden="true"></i>
+          {% if notificacoes %}
+            <span class="badge rounded-pill text-bg-warning ms-1">{{ notificacoes }}</span>
+          {% endif %}
+        </span>
+      </li>
+      <li class="nav-item dropdown">
+        <a class="nav-link d-flex align-items-center gap-2" href="#" id="menu-usuario"
+           role="button" data-bs-toggle="dropdown" aria-expanded="false">
+          <span class="avatar-initial" aria-hidden="true">{{ usuario_iniciais }}</span>
+          <span class="d-none d-sm-inline">{{ usuario_nome }}</span>
+          <i class="bi bi-chevron-down small" aria-hidden="true"></i>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menu-usuario">
+          <li class="px-3 py-2">
+            <div class="fw-semibold">{{ usuario_nome }}</div>
+            <div class="small text-secondary">{{ perfil_label }} · {{ usuario_email }}</div>
+          </li>
+          <li><hr class="dropdown-divider"></li>
+          <li>
+            <form method="post" action="{% url 'logout' %}">
+              {% csrf_token %}
+              <button class="dropdown-item" type="submit">
+                <i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Sair
+              </button>
+            </form>
+          </li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</nav>

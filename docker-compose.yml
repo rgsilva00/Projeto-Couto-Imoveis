@@ -1,0 +1,51 @@
+# Ambiente de desenvolvimento: web (Django) + banco (PostgreSQL 16).
+# O volume `couto_pgdata` é o MESMO usado pelo container antigo — os dados
+# sobrevivem à troca. O `.env` continua sendo a fonte das credenciais.
+name: couto-imoveis
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-couto_imoveis}
+      POSTGRES_USER: ${POSTGRES_USER:-couto}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-couto_dev_2026}
+    ports:
+      - "5432:5432"
+    volumes:
+      - couto_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-couto} -d ${POSTGRES_DB:-couto_imoveis}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Dentro da rede do compose o banco responde por `db`, não por 127.0.0.1.
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      DEBUG: "True"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+    depends_on:
+      db:
+        condition: service_healthy
+    command: python manage.py runserver 0.0.0.0:8000
+
+volumes:
+  couto_pgdata:
+    name: couto_pgdata

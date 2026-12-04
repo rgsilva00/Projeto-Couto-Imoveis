@@ -1,0 +1,35 @@
+<form class="panel" method="post" action="{% url 'contrato_novo' %}" data-submit-once>
+  {% csrf_token %}
+  <input type="hidden" name="etapa" value="1">
+  <div class="panel-header">
+    <h2 class="panel-title">1. Imóvel</h2>
+    <span class="cell-muted">Etapa 1 de 4</span>
+  </div>
+  <div class="panel-body">
+    <fieldset>
+      <legend class="form-label mb-3">Selecione o imóvel do contrato</legend>
+      <div class="d-grid gap-2">
+        {% for imovel in imoveis %}
+          <label class="option-card" for="imovel-{{ imovel.pk }}">
+            <input type="radio" id="imovel-{{ imovel.pk }}" name="imovel" value="{{ imovel.pk }}"
+                   {% if imovel_selecionado.pk == imovel.pk %}checked{% endif %} required>
+            <span>
+              <span class="option-title d-block">{{ imovel.endereco }}</span>
+              <span class="option-meta">Matrícula {{ imovel.matricula }} · {{ imovel.get_tipo_display }}</span>
+            </span>
+          </label>
+        {% empty %}
+          <p class="field-hint">Nenhum imóvel ativo. Cadastre um imóvel antes de gerar o contrato.</p>
+        {% endfor %}
+      </div>
+    </fieldset>
+
+    <div class="form-actions">
+      <span class="spacer"></span>
+      <button class="btn btn-primary" type="submit" name="acao" value="selecionar_imovel"
+              {% if not imoveis %}disabled{% endif %}>
+        Avançar <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+  </div>
+</form>

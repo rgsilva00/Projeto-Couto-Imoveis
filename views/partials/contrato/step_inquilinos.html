@@ -1,0 +1,59 @@
+<form class="panel" method="post" action="{% url 'contrato_novo' %}" data-submit-once>
+  {% csrf_token %}
+  <input type="hidden" name="etapa" value="3">
+  <div class="panel-header">
+    <h2 class="panel-title">3. Inquilinos</h2>
+    <span class="cell-muted">Etapa 3 de 4</span>
+  </div>
+  <div class="panel-body">
+    <button class="btn btn-outline-primary mb-3" type="button"
+            data-bs-toggle="modal" data-bs-target="#modal-inquilino">
+      <i class="bi bi-plus-lg" aria-hidden="true"></i> Adicionar inquilino
+    </button>
+
+    {% if inquilinos %}
+      <ul class="party-list" aria-label="Inquilinos adicionados">
+        {% for inquilino in inquilinos %}
+          <li class="party-item">
+            <span>
+              <span class="party-name d-block">{{ inquilino.nome }}</span>
+              <span class="party-meta">{{ inquilino.cpf }}</span>
+            </span>
+            <button class="party-remove" type="submit"
+                    name="acao" value="remover_inquilino:{{ inquilino.pk }}"
+                    aria-label="Remover {{ inquilino.nome }}">
+              <i class="bi bi-x-lg" aria-hidden="true"></i>
+            </button>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="field-hint">Adicione ao menos 1 inquilino (RN03).</p>
+    {% endif %}
+
+    <div class="search-field">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <label class="visually-hidden" for="busca-inquilino">Buscar inquilino por nome ou CPF</label>
+      <input class="form-control" type="search" id="busca-inquilino"
+             placeholder="Busca por nome ou CPF"
+             data-abre-modal="modal-inquilino" data-espelha="busca-modal-inquilino"
+             aria-controls="modal-inquilino">
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-outline-secondary" type="submit" name="acao" value="voltar">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+      </button>
+      <span class="spacer"></span>
+      <button class="btn btn-primary" type="submit" name="acao" value="avancar"
+              {% if not inquilinos %}disabled{% endif %}>
+        Avançar <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </button>
+    </div>
+    {% if not inquilinos %}
+      <p class="field-hint mt-2 mb-0">O botão Avançar libera depois de adicionar 1 inquilino.</p>
+    {% endif %}
+  </div>
+
+  {% include "partials/contrato/modal_parte.html" with id="modal-inquilino" titulo="Adicionar inquilino" opcoes=inquilinos_disponiveis tipo="inquilino" acao="adicionar_inquilino" %}
+</form>

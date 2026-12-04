@@ -1,0 +1,33 @@
+# Ambiente virtual e cache do uv
+.venv/
+__pycache__/
+*.py[cod]
+.python-version.bak
+
+# Django
+db.sqlite3
+db.sqlite3-journal
+staticfiles/
+media/
+*.log
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Variáveis de ambiente (nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Artefatos de teste e cobertura
+.coverage
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Sobrescritas locais do compose
+docker-compose.override.yml

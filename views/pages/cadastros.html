@@ -1,0 +1,212 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+<nav aria-label="Trilha de navegação">
+  <ol class="breadcrumb-couto">
+    <li><a href="{% url 'cadastros' %}">Cadastros</a></li>
+    <li aria-hidden="true">›</li>
+    <li aria-current="page">{{ config.singular }}</li>
+  </ol>
+</nav>
+
+{% include "partials/page_heading.html" with titulo=config.singular|add:" — cadastro" texto="Dados usados na geração dos contratos." %}
+
+<div class="row g-4">
+  <div class="col-lg-3">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">Partes e imóveis</h2>
+      </div>
+      <div class="panel-body">
+        <ul class="nav side-tabs flex-column" aria-label="Tipo de cadastro">
+          {% for aba in abas %}
+            <li class="nav-item">
+              <a class="nav-link{% if aba.tipo == tipo %} active{% endif %}"
+                 href="{% url 'cadastros' %}?tipo={{ aba.tipo }}"
+                 {% if aba.tipo == tipo %}aria-current="page"{% endif %}>
+                {{ aba.rotulo }}
+                <span class="badge text-bg-light ms-1">{{ aba.total }}</span>
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-9">
+    {% if editando %}
+      <div class="info-box mb-3">
+        <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+        <div>Alterar o cadastro <strong>não altera</strong> contratos já gerados. Correções em contrato exigem uma nova versão.</div>
+      </div>
+    {% endif %}
+
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="panel-title">{% if tipo == 'imovel' %}Dados do imóvel{% else %}Dados pessoais{% endif %}</h2>
+        {% if editando %}<span class="cell-muted">Editando: {{ registro }}</span>{% endif %}
+      </div>
+      <div class="panel-body">
+        <form method="post"
+              action="{% url 'cadastros' %}?tipo={{ tipo }}{% if editando %}&amp;editar={{ registro.pk }}{% endif %}"
+              data-submit-once>
+          {% csrf_token %}
+
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+              <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+              <div>
+                {% for erro in form.non_field_errors %}{{ erro }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+              </div>
+            </div>
+          {% endif %}
+
+          <div class="row g-3">
+            {% for campo in campos %}
+              <div class="col-md-{{ campo.col }}">
+                <label class="form-label" for="{{ campo.bound.id_for_label }}">
+                  {{ campo.rotulo }}{% if campo.obrigatorio %}<span class="obrigatorio" aria-hidden="true">*</span>{% endif %}
+                </label>
+
+                {{ campo.bound }}
+
+                {% if campo.erros %}
+                  <p class="field-error" id="erro-{{ campo.nome }}">
+                    <i class="bi bi-exclamation-circle-fill" aria-hidden="true"></i>
+                    <span>
+                      {% for erro in campo.erros %}
+                        {{ erro }}{% if not forloop.last %}<br>{% endif %}
+                      {% endfor %}
+                      {% if campo.duplicado and existente %}
+                        {% if existente.excluido %}
+                          <span class="d-block">O cadastro está arquivado. Restaure-o na Administração antes de reutilizar o documento.</span>
+                        {% else %}
+                          <a class="d-block" href="{% url 'cadastros' %}?tipo={{ tipo }}&amp;editar={{ existente.pk }}">
+                            Abrir cadastro existente
+                          </a>
+                        {% endif %}
+                      {% endif %}
+                    </span>
+                  </p>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Salvar</button>
+            <a class="btn btn-outline-secondary" href="{% url 'cadastros' %}?tipo={{ tipo }}">Novo</a>
+            <a class="btn btn-outline-secondary" href="{% url 'cadastros' %}?tipo={{ tipo }}#lista">Cancelar</a>
+            {% if editando %}
+              <span class="spacer"></span>
+              <button class="btn btn-outline-danger" type="button"
+                      data-bs-toggle="modal" data-bs-target="#modal-arquivar"
+                      data-pk="{{ registro.pk }}" data-nome="{{ registro }}">
+                Arquivar
+              </button>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <section class="panel mt-4" id="lista" aria-labelledby="lista-titulo">
+      <div class="panel-header flex-wrap gap-2">
+        <h2 class="panel-title" id="lista-titulo">
+          {{ config.plural }} cadastrados
+          <span class="cell-muted fw-normal">({{ total }})</span>
+        </h2>
+        <form method="get" action="{% url 'cadastros' %}" role="search" class="d-flex">
+          <input type="hidden" name="tipo" value="{{ tipo }}">
+          <div class="input-group input-group-sm">
+            <label class="visually-hidden" for="busca-cadastro">Buscar {{ config.plural|lower }}</label>
+            <input class="form-control" id="busca-cadastro" type="search" name="q"
+                   value="{{ termo }}"
+                   placeholder="{% if tipo == 'imovel' %}Endereço ou matrícula{% else %}Nome, CPF ou contato{% endif %}">
+            <button class="btn btn-outline-secondary" type="submit">
+              <i class="bi bi-search" aria-hidden="true"></i>
+              <span class="visually-hidden">Buscar</span>
+            </button>
+            {% if termo %}
+              <a class="btn btn-outline-secondary" href="{% url 'cadastros' %}?tipo={{ tipo }}">Limpar</a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
+      <div class="panel-body panel-body--flush">
+        <div class="table-responsive">
+          <table class="table table-hover table-couto align-middle">
+            <thead>
+              <tr>
+                {% for coluna in colunas %}
+                  <th scope="col">{{ coluna }}</th>
+                {% endfor %}
+                <th scope="col" class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for linha in linhas %}
+                <tr>
+                  {% for valor in linha.valores %}
+                    <td class="{% if forloop.first %}cell-strong{% if tipo == 'imovel' %} cell-wrap{% endif %}{% else %}cell-muted cell-code{% endif %}">{{ valor }}</td>
+                  {% endfor %}
+                  <td class="actions-cell">
+                    <a class="icon-btn" href="{% url 'cadastros' %}?tipo={{ tipo }}&amp;editar={{ linha.id }}"
+                       aria-label="Editar {{ linha.principal }}" title="Editar">
+                      <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </a>
+                    <button class="icon-btn" type="button"
+                            data-bs-toggle="modal" data-bs-target="#modal-arquivar"
+                            data-pk="{{ linha.id }}" data-nome="{{ linha.principal }}"
+                            aria-label="Arquivar {{ linha.principal }}" title="Arquivar">
+                      <i class="bi bi-archive" aria-hidden="true"></i>
+                    </button>
+                  </td>
+                </tr>
+              {% empty %}
+                <tr>
+                  <td colspan="{{ colunas|length|add:1 }}">
+                    <div class="empty-state">
+                      <i class="bi bi-inbox" aria-hidden="true"></i>
+                      {% if termo %}
+                        <p>Nenhum resultado para “{{ termo }}”.</p>
+                      {% else %}
+                        <p>Nenhum {{ config.singular|lower }} cadastrado ainda.</p>
+                      {% endif %}
+                    </div>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="modal fade" id="modal-arquivar" tabindex="-1" aria-labelledby="titulo-arquivar" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="titulo-arquivar">Arquivar cadastro</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-2">Você está arquivando <strong data-nome-registro>este cadastro</strong>.</p>
+        <p class="mb-0 text-secondary small">O cadastro sai das listas, mas o histórico é preservado permanentemente. Contratos já gerados não são alterados.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <form method="post" action="{% url 'cadastro_arquivar' %}">
+          {% csrf_token %}
+          <input type="hidden" name="tipo" value="{{ tipo }}">
+          <input type="hidden" name="pk" value="">
+          <button class="btn btn-danger" type="submit">Confirmar arquivamento</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

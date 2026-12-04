@@ -1,0 +1,23 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+{% include "partials/page_heading.html" with titulo="Acesso não autorizado" texto="Esta área não pertence ao seu perfil." %}
+
+<section class="panel" aria-labelledby="negado-titulo">
+  <div class="panel-body">
+    <div class="empty-state">
+      <i class="bi bi-shield-lock" aria-hidden="true"></i>
+      <h2 class="section-title" id="negado-titulo">Ação bloqueada</h2>
+      <p>
+        Seu perfil <strong>{{ perfil_label }}</strong> não tem permissão para abrir esta tela.
+        O bloqueio é feito no servidor — não apenas no menu.
+      </p>
+      <p class="cell-muted">A tentativa foi registrada na auditoria.</p>
+      <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
+        <a class="btn btn-primary" href="{% url destino_inicial %}">Ir para a minha tela inicial</a>
+        <a class="btn btn-outline-secondary" href="{% url 'login' %}">Trocar de usuário</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

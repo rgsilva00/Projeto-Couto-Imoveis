@@ -1,0 +1,41 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+{% include "partials/page_heading.html" with titulo="Meus Contratos" texto="As vias em que você é parte, em modo somente leitura." %}
+
+<div class="info-box mb-4">
+  <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+  <div>Você tem acesso somente para leitura. Para corrigir algum dado, procure a imobiliária.</div>
+</div>
+
+<section class="row g-4" aria-label="Contratos vinculados">
+  {% for contrato in contratos %}
+    <div class="col-lg-6">
+      <article class="contrato-card{% if contrato.status_key == 'vencido' %} contrato-card--vencido{% elif contrato.status_key == 'a_vencer' %} contrato-card--a_vencer{% endif %}">
+        <h2 class="contrato-endereco">{{ contrato.imovel }}</h2>
+        <p class="contrato-meta">Vigência: {{ contrato.inicio }} – {{ contrato.fim }}</p>
+        <p class="mb-0">{% include "partials/status.html" with chave=contrato.status_key rotulo=contrato.status %}</p>
+
+        <div class="contrato-actions">
+          <a class="btn btn-outline-primary btn-sm" href="{% url 'contrato_pdf' contrato.id %}"
+             target="_blank" rel="noopener">
+            <i class="bi bi-eye" aria-hidden="true"></i> Visualizar
+          </a>
+          <a class="btn btn-primary btn-sm" href="{% url 'contrato_pdf' contrato.id %}?baixar=1">
+            <i class="bi bi-download" aria-hidden="true"></i> Baixar PDF
+          </a>
+        </div>
+      </article>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="panel">
+        <div class="empty-state">
+          <i class="bi bi-file-earmark-x" aria-hidden="true"></i>
+          <p>Nenhum contrato vinculado ao seu cadastro.</p>
+        </div>
+      </div>
+    </div>
+  {% endfor %}
+</section>
+{% endblock %}

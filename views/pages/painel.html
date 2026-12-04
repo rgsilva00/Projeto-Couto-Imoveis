@@ -1,0 +1,92 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+{% include "partials/page_heading.html" with titulo="Painel" texto="Visão geral dos contratos e atalhos do dia." %}
+
+<section class="row g-3 mb-4" aria-label="Resumo de contratos">
+  {% for card in resumo %}
+    <div class="col-6 col-xl-3">
+      <article class="summary-card summary-card--{{ card.chave }}">
+        <div class="summary-label">{{ card.rotulo }}</div>
+        <div class="summary-value">{{ card.valor }}</div>
+        <div class="summary-foot">{{ card.detalhe }}</div>
+      </article>
+    </div>
+  {% endfor %}
+</section>
+
+<section class="mb-4" aria-labelledby="acoes-rapidas">
+  <h2 class="section-title" id="acoes-rapidas">Ações rápidas</h2>
+  <div class="row g-3">
+    <div class="col-md-4">
+      <a class="quick-action" href="{% url 'contrato_novo' %}">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i>
+        Novo Contrato
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a class="quick-action" href="{% url 'cadastros' %}">
+        <i class="bi bi-people" aria-hidden="true"></i>
+        Cadastros
+      </a>
+    </div>
+    <div class="col-md-4">
+      <a class="quick-action" href="{% url 'consultas' %}">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        Consultas
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="panel" aria-labelledby="recentes-titulo">
+  <div class="panel-header">
+    <h2 class="panel-title" id="recentes-titulo">Contratos recentes</h2>
+    <a class="btn btn-link btn-sm" href="{% url 'consultas' %}">Ver todos <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+  </div>
+  <div class="panel-body panel-body--flush">
+    <div class="table-responsive">
+      <table class="table table-hover table-couto align-middle">
+        <thead>
+          <tr>
+            <th scope="col">Nº</th>
+            <th scope="col">Imóvel</th>
+            <th scope="col">Inquilino</th>
+            <th scope="col">Status</th>
+            <th scope="col" class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for contrato in contratos %}
+            <tr>
+              <td class="cell-strong">{{ contrato.numero }}</td>
+              <td>{{ contrato.imovel }}</td>
+              <td class="cell-muted">{{ contrato.parte }}</td>
+              <td>{% include "partials/status.html" with chave=contrato.status_key rotulo=contrato.status %}</td>
+              <td class="actions-cell">
+                <a class="icon-btn" href="{% url 'consultas' %}?contrato={{ contrato.numero }}"
+                   aria-label="Ver contrato {{ contrato.numero }}" title="Ver contrato">
+                  <i class="bi bi-eye" aria-hidden="true"></i>
+                </a>
+                <a class="icon-btn" href="{% url 'consultas' %}?contrato={{ contrato.numero }}"
+                   aria-label="Abrir documento do contrato {{ contrato.numero }}" title="Documento">
+                  <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i>
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <i class="bi bi-inbox" aria-hidden="true"></i>
+                  <p>Nenhum contrato ainda. Comece cadastrando uma parte.</p>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

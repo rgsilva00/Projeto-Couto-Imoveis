@@ -1,0 +1,234 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+{% include "partials/page_heading.html" with titulo="Administração Técnica" texto="Logs, configuração, documentação e solicitações de acesso." %}
+
+<nav aria-label="Seções da administração">
+  <ul class="nav tabs-couto">
+    {% for item in abas %}
+      <li class="nav-item">
+        <a class="nav-link{% if item.chave == aba %} active{% endif %}"
+           href="?aba={{ item.chave }}"
+           {% if item.chave == aba %}aria-current="page"{% endif %}>
+          {{ item.rotulo }}
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+</nav>
+
+{% if aba == 'usuarios' %}
+  <form id="form-executar" method="post" action="{% url 'solicitacao_executar' %}"
+        data-confirmar="Executar a solicitação selecionada? A mudança de acesso é imediata.">
+    {% csrf_token %}
+    <section class="panel" aria-labelledby="pendentes-titulo">
+      <div class="panel-header">
+        <h2 class="panel-title" id="pendentes-titulo">Solicitações pendentes</h2>
+        <span class="cell-muted">({{ solicitacoes|length }})</span>
+      </div>
+      <div class="panel-body panel-body--flush">
+        {% if solicitacoes %}
+          <div class="table-responsive">
+            <table class="table table-hover table-couto align-middle">
+              <thead>
+                <tr>
+                  <th scope="col"><span class="visually-hidden">Selecionar</span></th>
+                  <th scope="col">Protocolo</th>
+                  <th scope="col">Solicitante</th>
+                  <th scope="col">Alvo</th>
+                  <th scope="col">Ação</th>
+                  <th scope="col">Perfil</th>
+                  <th scope="col">Prazo</th>
+                  <th scope="col">Pedido em</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for solicitacao in solicitacoes %}
+                  <tr>
+                    <td>
+                      <input class="form-check-input" type="radio" name="solicitacao"
+                             id="solicitacao-{{ solicitacao.id }}" value="{{ solicitacao.id }}"
+                             aria-label="Selecionar solicitação {{ solicitacao.protocolo }}">
+                    </td>
+                    <td class="cell-code">{{ solicitacao.protocolo }}</td>
+                    <td>{{ solicitacao.solicitante }}</td>
+                    <td class="cell-strong">{{ solicitacao.alvo }}</td>
+                    <td>{{ solicitacao.acao }}</td>
+                    <td class="cell-muted">{{ solicitacao.perfil }}</td>
+                    <td class="cell-muted">{{ solicitacao.prazo }}</td>
+                    <td class="cell-muted">{{ solicitacao.criado_em }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-check2-circle" aria-hidden="true"></i>
+            <p>Nenhuma solicitação pendente.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+  </form>
+
+  <div class="info-box mb-4">
+    <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+    <div>Você executa o que o Gestor solicitou. O registro guarda quem pediu, quem executou e quando.</div>
+  </div>
+
+  <div class="d-flex flex-wrap gap-2 mb-4">
+    <button class="btn btn-outline-secondary" type="button"
+            data-bs-toggle="modal" data-bs-target="#modal-recusar"
+            data-acao-pendente disabled>
+      Recusar
+    </button>
+    <button class="btn btn-primary" type="submit" form="form-executar"
+            data-acao-pendente data-loading-label="Executando…" disabled>
+      Executar
+    </button>
+  </div>
+
+  <section class="panel" aria-labelledby="historico-titulo">
+    <div class="panel-header">
+      <h2 class="panel-title" id="historico-titulo">Histórico de acessos</h2>
+      <span class="cell-muted">Somente inserção</span>
+    </div>
+    <div class="panel-body panel-body--flush">
+      {% if historico %}
+        <div class="table-responsive">
+          <table class="table table-hover table-couto align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Protocolo</th>
+                <th scope="col">Alvo</th>
+                <th scope="col">Ação · perfil</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Executor</th>
+                <th scope="col">Motivo da recusa</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for solicitacao in historico %}
+                <tr>
+                  <td class="cell-code">{{ solicitacao.protocolo }}</td>
+                  <td>
+                    <span class="cell-strong d-block">{{ solicitacao.alvo }}</span>
+                    <span class="cell-muted">{{ solicitacao.alvo_email }}</span>
+                  </td>
+                  <td class="cell-muted">{{ solicitacao.acao }} · {{ solicitacao.perfil }}</td>
+                  <td>
+                    <span class="status status--{% if solicitacao.status_chave == 'CONCLUIDA' %}vigente{% elif solicitacao.status_chave == 'RECUSADA' or solicitacao.status_chave == 'EXPIRADA' %}vencido{% else %}neutro{% endif %}">
+                      {{ solicitacao.status }}
+                    </span>
+                  </td>
+                  <td class="cell-muted">{{ solicitacao.executor }}</td>
+                  <td class="cell-muted">{{ solicitacao.motivo_recusa|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-state">
+          <i class="bi bi-clock-history" aria-hidden="true"></i>
+          <p>Nenhuma solicitação executada ainda.</p>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <div class="modal fade" id="modal-recusar" tabindex="-1" aria-labelledby="titulo-recusar" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <form method="post" action="{% url 'solicitacao_recusar' %}">
+          {% csrf_token %}
+          <input type="hidden" name="solicitacao" id="recusar-solicitacao" value="">
+          <div class="modal-header">
+            <h2 class="modal-title fs-5" id="titulo-recusar">Recusar solicitação</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+          </div>
+          <div class="modal-body">
+            <label class="form-label" for="motivo-recusa">Motivo <span class="obrigatorio" aria-hidden="true">*</span></label>
+            <textarea class="form-control" id="motivo-recusa" name="motivo" rows="3" required
+                      placeholder="Descreva o motivo da recusa"></textarea>
+            <p class="field-hint mt-2 mb-0">A recusa exige justificativa e fica registrada na auditoria.</p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-danger">Confirmar recusa</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+{% elif aba == 'logs' %}
+  <section class="panel" aria-labelledby="logs-titulo">
+    <div class="panel-header">
+      <h2 class="panel-title" id="logs-titulo">Eventos recentes</h2>
+      <span class="cell-muted">Somente inserção</span>
+    </div>
+    <div class="panel-body panel-body--flush">
+      <div class="table-responsive">
+        <table class="table table-hover table-couto align-middle">
+          <thead>
+            <tr>
+              <th scope="col">Data/hora</th>
+              <th scope="col">Usuário</th>
+              <th scope="col">Evento</th>
+              <th scope="col">Entidade</th>
+              <th scope="col">Detalhe</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for linha in auditoria %}
+              <tr>
+                <td class="cell-muted">{{ linha.data }}</td>
+                <td>{{ linha.usuario }}</td>
+                <td class="cell-strong">{{ linha.evento }}</td>
+                <td class="cell-muted">{{ linha.entidade }}</td>
+                <td class="cell-muted">{{ linha.detalhe }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+{% elif aba == 'configuracao' %}
+  <section class="panel" aria-labelledby="config-titulo">
+    <div class="panel-header">
+      <h2 class="panel-title" id="config-titulo">Parâmetros do sistema</h2>
+      <span class="cell-muted">Somente leitura no MVP</span>
+    </div>
+    <div class="panel-body">
+      <dl class="summary-list">
+        <div><dt>Ambiente</dt><dd>Desenvolvimento</dd></div>
+        <div><dt>Fuso horário</dt><dd>America/Fortaleza</dd></div>
+        <div><dt>Versão do Django</dt><dd>5.2 LTS</dd></div>
+        <div><dt>Banco</dt><dd>PostgreSQL (Etapa 2)</dd></div>
+        <div><dt>Armazenamento de PDF</dt><dd>PostgreSQL · BinaryField</dd></div>
+        <div><dt>Validade da solicitação</dt><dd>7 dias (A6 do CU-02)</dd></div>
+      </dl>
+    </div>
+  </section>
+
+{% else %}
+  <section class="panel" aria-labelledby="doc-titulo">
+    <div class="panel-header">
+      <h2 class="panel-title" id="doc-titulo">Documentação</h2>
+    </div>
+    <div class="panel-body">
+      <dl class="summary-list">
+        <div><dt>Versão do código</dt><dd>v0.1 · Etapas 1–6 (CU-01 e CU-02)</dd></div>
+        <div><dt>Documento de requisitos</dt><dd>v5.0 · 02/12/2026</dd></div>
+        <div><dt>Manual</dt><dd>README.md — como rodar e acessos de desenvolvimento</dd></div>
+        <div><dt>Contas de teste</dt><dd>4 perfis + admin (README § Acessos)</dd></div>
+        <div><dt>Repositório</dt><dd>A preencher na Etapa 9</dd></div>
+      </dl>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

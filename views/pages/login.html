@@ -1,0 +1,68 @@
+{% extends "layouts/auth.html" %}
+{% load static %}
+
+{% block auth_content %}
+<section class="auth-card" aria-labelledby="login-titulo">
+  <div class="auth-brand">
+    <img src="{% static 'img/logo-couto.svg' %}" alt="" width="44" height="44">
+    <h1 class="auth-title" id="login-titulo">COUTO IMÓVEIS</h1>
+    <p class="auth-subtitle">Gestão de Contratos</p>
+  </div>
+
+  {% if erro %}
+    <div class="alert-couto-erro mb-3" role="alert">
+      <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i>
+      <span>Usuário ou senha inválidos.</span>
+    </div>
+  {% endif %}
+  {% if conta_revogada %}
+    <div class="alert-couto-erro mb-3" role="alert">
+      <i class="bi bi-shield-exclamation" aria-hidden="true"></i>
+      <span>Seu acesso foi revogado. Procure o Suporte Técnico.</span>
+    </div>
+  {% endif %}
+  {% if conta_expirada %}
+    <div class="alert-couto-erro mb-3" role="alert">
+      <i class="bi bi-clock-history" aria-hidden="true"></i>
+      <span>Seu acesso expirou. Procure o Suporte Técnico.</span>
+    </div>
+  {% endif %}
+
+  <form method="post" action="{% url 'login' %}" data-submit-once novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="mb-3">
+      <label class="form-label" for="email">E-mail ou usuário</label>
+      <input class="form-control" type="text" id="email" name="email"
+             value="{{ email|default:'' }}"
+             autocomplete="username" autocapitalize="off" spellcheck="false" required
+             placeholder="voce@empresa.com ou usuário"
+             aria-describedby="dica-identificador"
+             {% if not erro %}autofocus{% endif %}>
+      <p class="field-hint mt-1 mb-0" id="dica-identificador">
+        Pode entrar com o e-mail ou com o usuário (ex.: <code>gestor</code>).
+      </p>
+    </div>
+
+    <div class="mb-4">
+      <label class="form-label" for="senha">Senha</label>
+      <div class="input-group">
+        <input class="form-control" type="password" id="senha" name="senha"
+               autocomplete="current-password" required
+               {% if erro %}autofocus{% endif %}>
+        <button class="btn btn-outline-secondary" type="button"
+                data-toggle-password="#senha" aria-label="Mostrar senha" aria-pressed="false">
+          <i class="bi bi-eye" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary w-100" type="submit" data-loading-label="Entrando…">Entrar</button>
+  </form>
+
+  <p class="auth-hint">
+    O acesso é concedido por solicitação ao Gestor e executado pelo Suporte Técnico.
+    Não há cadastro público.
+  </p>
+</section>
+{% endblock %}

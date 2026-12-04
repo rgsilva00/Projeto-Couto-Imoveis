@@ -1,0 +1,13 @@
+{% load static %}<!doctype html>
+<html lang="pt-BR" data-bs-theme="light">
+<head>
+  {% include "partials/head.html" %}
+  {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+  {% block body %}{% endblock %}
+  {% include "partials/scripts.html" %}
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

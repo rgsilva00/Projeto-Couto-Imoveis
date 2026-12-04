@@ -1,0 +1,45 @@
+<div class="modal fade" id="{{ id }}" tabindex="-1" aria-labelledby="titulo-{{ id }}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title fs-5" id="titulo-{{ id }}">{{ titulo }}</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="search-field mb-3">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <label class="visually-hidden" for="busca-{{ id }}">Buscar {{ tipo }} por nome ou documento</label>
+          <input class="form-control" type="search" id="busca-{{ id }}"
+                 placeholder="Busca por nome ou CPF" data-filtro-lista="{{ id }}-lista">
+        </div>
+        <fieldset>
+          <legend class="form-label">Cadastros disponíveis</legend>
+          <div class="d-grid gap-2" id="{{ id }}-lista">
+            {% for opcao in opcoes %}
+              <label class="option-card" for="{{ id }}-{{ opcao.pk }}"
+                     data-busca="{{ opcao.nome }} {% if opcao.cpf %}{{ opcao.cpf }}{% else %}{{ opcao.cpf_cnpj }}{% endif %}">
+                <input type="radio" id="{{ id }}-{{ opcao.pk }}" name="pessoa" value="{{ opcao.pk }}">
+                <span>
+                  <span class="option-title d-block">{{ opcao.nome }}</span>
+                  <span class="option-meta">
+                    {% if opcao.cpf %}{{ opcao.cpf }}{% else %}{{ opcao.cpf_cnpj }}{% endif %}
+                  </span>
+                </span>
+              </label>
+            {% empty %}
+              <p class="field-hint mb-0">Todos os cadastros ativos já foram adicionados.</p>
+            {% endfor %}
+          </div>
+          <p class="field-hint mt-3 mb-0" data-sem-resultado hidden>Nenhum cadastro encontrado para a busca.</p>
+        </fieldset>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <button type="submit" class="btn btn-primary" name="acao" value="{{ acao }}"
+                {% if not opcoes %}disabled{% endif %}>
+          Adicionar selecionado
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,183 @@
+{% extends "layouts/app.html" %}
+
+{% block content %}
+{% include "partials/page_heading.html" with titulo="Usuários" texto="Peça ao Suporte Técnico a concessão ou a revogação de acesso. Quem executa é o Suporte (RN07)." %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <form class="panel" method="post" action="{% url 'usuarios' %}" data-submit-once data-form-acesso>
+      {% csrf_token %}
+      <div class="panel-header">
+        <h2 class="panel-title">Solicitar acesso</h2>
+        <span class="cell-muted">Protocolo na hora</span>
+      </div>
+      <div class="panel-body">
+        {% if formulario.non_field_errors %}
+          <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
+            <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i>
+            <div>
+              {% for erro in formulario.non_field_errors %}{{ erro }}{% if not forloop.last %}<br>{% endif %}{% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="row g-3">
+          <div class="col-12">
+            <label class="form-label" for="{{ formulario.alvo.id_for_label }}">{{ formulario.alvo.label }}</label>
+            {{ formulario.alvo }}
+            {% for erro in formulario.alvo.errors %}<p class="field-error">{{ erro }}</p>{% endfor %}
+            <p class="field-hint mt-1 mb-0">Deixe em branco para criar um usuário novo a partir desta solicitação.</p>
+          </div>
+
+          <div class="col-12" data-campo-novo>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label" for="{{ formulario.nome.id_for_label }}">{{ formulario.nome.label }}</label>
+                {{ formulario.nome }}
+                {% for erro in formulario.nome.errors %}<p class="field-error">{{ erro }}</p>{% endfor %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label" for="{{ formulario.email.id_for_label }}">{{ formulario.email.label }}</label>
+                {{ formulario.email }}
+                {% for erro in formulario.email.errors %}<p class="field-error">{{ erro }}</p>{% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <label class="form-label" for="{{ formulario.acao.id_for_label }}">{{ formulario.acao.label }}</label>
+            {{ formulario.acao }}
+            {% for erro in formulario.acao.errors %}<p class="field-error">{{ erro }}</p>{% endfor %}
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="{{ formulario.perfil_solicitado.id_for_label }}">{{ formulario.perfil_solicitado.label }}</label>
+            {{ formulario.perfil_solicitado }}
+            {% for erro in formulario.perfil_solicitado.errors %}<p class="field-error">{{ erro }}</p>{% endfor %}
+          </div>
+
+          <div class="col-md-6" data-campo-prazo>
+            <label class="form-label" for="{{ formulario.prazo_dias.id_for_label }}">
+              {{ formulario.prazo_dias.label }}<span class="obrigatorio" aria-hidden="true">*</span>
+            </label>
+            {{ formulario.prazo_dias }}
+            <p class="field-hint mt-1 mb-0">{{ formulario.prazo_dias.help_text }}</p>
+            {% for erro in formulario.prazo_dias.errors %}<p class="field-error">{{ erro }}</p>{% endfor %}
+          </div>
+
+          <div class="col-md-6" data-campo-inquilino>
+            <label class="form-label" for="{{ formulario.inquilino.id_for_label }}">{{ formulario.inquilino.label }}</label>
+            {{ formulario.inquilino }}
+            <p class="field-hint mt-1 mb-0">{{ formulario.inquilino.help_text }}</p>
+            {% for erro in formulario.inquilino.errors %}<p class="field-error">{{ erro }}</p>{% endfor %}
+          </div>
+
+          <div class="col-12">
+            <label class="form-label" for="{{ formulario.justificativa.id_for_label }}">
+              {{ formulario.justificativa.label }}<span class="obrigatorio" aria-hidden="true">*</span>
+            </label>
+            {{ formulario.justificativa }}
+            {% for erro in formulario.justificativa.errors %}<p class="field-error">{{ erro }}</p>{% endfor %}
+          </div>
+        </div>
+
+        <div class="info-box mt-4">
+          <i class="bi bi-info-circle-fill" aria-hidden="true"></i>
+          <div>O Gestor <strong>não concede nem revoga</strong> acesso diretamente. A solicitação vai para o Suporte Técnico, que executa e assina o registro.</div>
+        </div>
+
+        <div class="form-actions">
+          <span class="spacer"></span>
+          <button class="btn btn-primary" type="submit">
+            <i class="bi bi-send" aria-hidden="true"></i> Registrar solicitação
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <div class="col-lg-5">
+    <section class="panel mb-4" aria-labelledby="minhas-solicitacoes">
+      <div class="panel-header">
+        <h2 class="panel-title" id="minhas-solicitacoes">Minhas solicitações</h2>
+        <span class="cell-muted">({{ solicitacoes|length }})</span>
+      </div>
+      <div class="panel-body panel-body--flush">
+        {% if solicitacoes %}
+          <div class="table-responsive">
+            <table class="table table-hover table-couto align-middle">
+              <thead>
+                <tr>
+                  <th scope="col">Protocolo</th>
+                  <th scope="col">Alvo</th>
+                  <th scope="col">Ação</th>
+                  <th scope="col">Situação</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for solicitacao in solicitacoes %}
+                  <tr>
+                    <td class="cell-code">{{ solicitacao.protocolo }}</td>
+                    <td>{{ solicitacao.alvo }}</td>
+                    <td class="cell-muted">{{ solicitacao.acao }} · {{ solicitacao.perfil }}</td>
+                    <td>
+                      <span class="status status--{% if solicitacao.status_chave == 'CONCLUIDA' %}vigente{% elif solicitacao.status_chave == 'PENDENTE' %}a_vencer{% elif solicitacao.status_chave == 'RECUSADA' %}vencido{% else %}neutro{% endif %}">
+                        {{ solicitacao.status }}
+                      </span>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <div class="empty-state">
+            <i class="bi bi-inbox" aria-hidden="true"></i>
+            <p>Nenhuma solicitação registrada.</p>
+          </div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="contas-titulo">
+      <div class="panel-header">
+        <h2 class="panel-title" id="contas-titulo">Contas do sistema</h2>
+        <span class="cell-muted">({{ usuarios|length }})</span>
+      </div>
+      <div class="panel-body panel-body--flush">
+        <div class="table-responsive">
+          <table class="table table-hover table-couto align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Usuário</th>
+                <th scope="col">Perfil</th>
+                <th scope="col">Acesso</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for conta in usuarios %}
+                <tr>
+                  <td>
+                    <span class="cell-strong d-block">{{ conta.nome }}</span>
+                    <span class="cell-muted">{{ conta.email }}</span>
+                  </td>
+                  <td class="cell-muted">{{ conta.perfil }}</td>
+                  <td>
+                    {% if conta.ativo %}
+                      <span class="status status--vigente">Ativo</span>
+                    {% else %}
+                      <span class="status status--neutro">Sem acesso</span>
+                    {% endif %}
+                    {% if conta.expira_em != '—' %}
+                      <span class="d-block cell-muted mt-1">até {{ conta.expira_em }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
